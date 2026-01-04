@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Курорти</title>
+    <link rel="stylesheet" type="text/css" href="/style.css">
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Курорти країни: <span th:text="${country.name}">Країна</span></h1>
+
+        <div class="user-info">
+            <a href="/" class="btn-view" style="margin-right: 20px;">⬅ На Головну</a>
+            <span>Вітаю, <b th:text="${username}">User</b>!</span>
+        </div>
+    </header>
+
+    <section>
+        <div th:if="${resorts.empty}">
+            <p>У цій країні поки немає курортів.</p>
+        </div>
+
+        <table th:if="${!resorts.empty}">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Назва</th>
+                <th>Опис</th>
+                <th>Дії</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="resort : ${resorts}">
+                <td th:text="${resort.id}">1</td>
+                <td th:text="${resort.name}">Анталія</td>
+                <td th:text="${resort.description}">Опис...</td>
+                <td>
+                    <a th:href="@{/resort/{id}/hotels(id=${resort.id})}" class="btn-view">Готелі</a> <form th:if="${#strings.contains(roles, 'ADMIN')}"
+                                                                  th:action="@{/resort/delete/{id}(id=${resort.id})}"
+                                                                  method="post" style="display:inline; margin-left: 10px;">
+                    <button type="submit" style="background:red; color:white; border:none; cursor:pointer;">X</button>
+                </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <div th:if="${#strings.contains(roles, 'ADMIN')}" class="admin-panel">
+        <h3>Додати новий курорт</h3>
+
+        <form th:action="@{/resort/add}" method="post">
+            <input type="hidden" name="countryId" th:value="${country.id}">
+
+            <input type="text" name="name" placeholder="Назва курорту" required>
+            <input type="text" name="description" placeholder="Короткий опис" required>
+            <button type="submit" class="btn-add">Зберегти</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

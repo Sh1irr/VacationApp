@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Vacation App</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Відпочинок: Країни та Курорти</h1>
+        <div class="user-info">
+            <span>Вітаю, <b th:text="${username}">User</b>!</span>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="logout-btn">Вийти</button>
+            </form>
+        </div>
+    </header>
+
+    <section>
+        <h2>Список доступних країн</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Назва країни</th>
+                <th>Дії</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="country : ${countries}">
+                <td th:text="${country.id}">1</td>
+                <td th:text="${country.name}">Україна</td>
+                <td>
+                    <a th:href="@{/country/{id}/resorts(id=${country.id})}" class="btn-view">Переглянути курорти</a>
+
+                    <form th:if="${#strings.contains(roles, 'ADMIN')}"
+                          th:action="@{/country/delete/{id}(id=${country.id})}"
+                          method="post" style="display:inline; margin-left: 10px;">
+                        <button type="submit" style="background:red; color:white; border:none; cursor:pointer;">X</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <div th:if="${#strings.contains(roles, 'ADMIN')}" class="admin-panel">
+        <h3>Панель Адміністратора</h3>
+
+        <form th:action="@{/country/add}" method="post">
+            <input type="text" name="name" placeholder="Назва нової країни" required>
+            <button type="submit" class="btn-add">Додати країну</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

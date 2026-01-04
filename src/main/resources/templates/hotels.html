@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Готелі</title>
+    <link rel="stylesheet" type="text/css" href="/style.css">
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Готелі курорту: <span th:text="${resort.name}">Курорт</span></h1>
+
+        <div class="user-info">
+            <a th:href="@{/country/{id}/resorts(id=${resort.country.id})}" class="btn-view" style="margin-right: 20px;">⬅ До Курортів</a>
+            <span>Вітаю, <b th:text="${username}">User</b>!</span>
+        </div>
+    </header>
+
+    <section>
+        <div th:if="${hotels.empty}">
+            <p>На цьому курорті поки немає готелів.</p>
+        </div>
+
+        <table th:if="${!hotels.empty}">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Назва готелю</th>
+                <th>Зірки</th>
+                <th th:if="${#strings.contains(roles, 'ADMIN')}">Дії</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="hotel : ${hotels}">
+                <td th:text="${hotel.id}">1</td>
+                <td th:text="${hotel.name}">Rixos</td>
+                <td th:text="${hotel.stars} + ' ★'">5 ★</td>
+
+                <td th:if="${#strings.contains(roles, 'ADMIN')}">
+                    <form th:action="@{/hotel/delete/{id}(id=${hotel.id})}"
+                          method="post" style="display:inline;">
+                        <button type="submit" style="background:red; color:white; border:none; cursor:pointer;">X</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <div th:if="${#strings.contains(roles, 'ADMIN')}" class="admin-panel">
+        <h3>Додати новий готель</h3>
+
+        <form th:action="@{/hotel/add}" method="post">
+            <input type="hidden" name="resortId" th:value="${resort.id}">
+
+            <input type="text" name="name" placeholder="Назва готелю" required>
+            <input type="number" name="stars" min="1" max="5" placeholder="Зірки (1-5)" required>
+            <button type="submit" class="btn-add">Зберегти</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>
